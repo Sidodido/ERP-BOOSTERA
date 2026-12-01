@@ -19,13 +19,17 @@ import {
   PhoneCall,
   Calendar,
   Trash2,
+  Pencil,
+  Check,
 } from "lucide-react";
 import {
-  createEmployeeGoalAction,
   updateEmployeeGoalAction,
+  updateEmployeeGoalTargetAction,
   deleteEmployeeGoalAction,
   syncGoalsAction,
 } from "@/actions/teams";
+import { AdminMonthlyGoalsModal } from "@/components/goals/AdminMonthlyGoalsModal";
+import { GOAL_METRICS_OPTIONS, MONTH_NAMES_FR, ROLE_LABELS_FR } from "@/lib/goals-constants";
 
 interface DepartmentData {
   name: string;
@@ -59,7 +63,13 @@ interface GoalItem {
   metric: string;
   targetValue: number;
   achievedValue: number;
-  employee: { id: string; firstName: string; lastName: string; position: string };
+  employee: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    position: string;
+    user?: { id: string; role: string } | null;
+  };
 }
 
 interface ReviewItem {
@@ -79,7 +89,7 @@ interface TeamsClientProps {
   departments: DepartmentData[];
   goals: GoalItem[];
   recentReviews?: ReviewItem[];
-  employeesList: { id: string; name: string; position: string }[];
+  employeesList: { id: string; userId?: string; name: string; position: string; role?: string }[];
   initialTab?: string;
   userRole?: string;
 }
@@ -92,7 +102,7 @@ export function TeamsClient({
   recentReviews = [],
   employeesList,
   initialTab,
-  userRole = "ADMIN",
+  userRole = "SALES_REP",
 }: TeamsClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -128,39 +138,29 @@ export function TeamsClient({
     }
   }, [searchParams]);
 
-  const isPrivileged = userRole === "ADMIN" || userRole === "SALES_DIRECTOR";
+  const isAdmin = userRole === "ADMIN";
 
   const [isPending, startTransition] = useTransition();
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Modals
+  // Modals & Filters
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [goalRoleFilter, setGoalRoleFilter] = useState<string>("ALL");
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [editingGoalTarget, setEditingGoalTarget] = useState<number>(0);
 
-  // New Goal State
-  const [goalEmpId, setGoalEmpId] = useState("");
-  const [goalMetric, setGoalMetric] = useState("APPELS");
-  const [goalTarget, setGoalTarget] = useState<number>(100);
-
-  const handleCreateGoal = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!goalEmpId || goalTarget <= 0) {
-      alert("Champs obligatoires manquants");
+  const handleSaveGoalTarget = (id: string) => {
+    if (editingGoalTarget <= 0) {
+      alert("La cible doit être supérieure à 0.");
       return;
     }
-
     startTransition(async () => {
       try {
-        await createEmployeeGoalAction({
-          employeeId: goalEmpId,
-          month,
-          year,
-          metric: goalMetric,
-          targetValue: goalTarget,
-        });
-        setShowGoalModal(false);
+        await updateEmployeeGoalTargetAction(id, editingGoalTarget);
+        setEditingGoalId(null);
         router.refresh();
       } catch (err: any) {
-        alert(err.message || "Erreur de création de l'objectif");
+        alert(err.message || "Erreur lors de la modification de la cible");
       }
     });
   };
@@ -207,6 +207,23 @@ export function TeamsClient({
     }
   };
 
+  const handlePeriodChange = (nextMonth: number, nextYear: number) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "GOALS");
+    url.searchParams.set("month", String(nextMonth));
+    url.searchParams.set("year", String(nextYear));
+    router.push(url.pathname + url.search);
+  };
+
+  const filteredGoals =
+    goalRoleFilter === "ALL"
+      ? goals
+      : goals.filter((g) => g.employee.user?.role === goalRoleFilter);
+
+  const distinctGoalRoles = Array.from(
+    new Set(goals.map((g) => g.employee.user?.role).filter(Boolean) as string[])
+  );
+
   const totalMembers = departments.reduce((acc, d) => acc + d.members.length, 0);
 
   return (
@@ -222,14 +239,16 @@ export function TeamsClient({
             Structuration opérationnelle de l'agence, suivi des pôles et des objectifs mensuels.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setShowGoalModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition shadow-lg shadow-indigo-600/20"
-          >
-            <Target className="w-4 h-4" /> Fixer Objectif
-          </button>
-        </div>
+        {isAdmin && (
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => setShowGoalModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition shadow-lg shadow-indigo-600/20 cursor-pointer"
+            >
+              <Target className="w-4 h-4" /> Fixer Objectifs (Collab. & Rôles)
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Tabs */}
@@ -338,11 +357,11 @@ export function TeamsClient({
       {/* TAB 2: GOALS LIST */}
       {activeTab === "GOALS" && (
         <div className="bg-neutral-900/70 border border-neutral-800 rounded-2xl overflow-hidden shadow-sm">
-          <div className="p-4 bg-neutral-950/40 border-b border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 bg-neutral-950/40 border-b border-neutral-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-semibold text-neutral-200">
-                  Objectifs Mensuels des Collaborateurs ({month}/{year})
+                  Objectifs Mensuels ({MONTH_NAMES_FR[month - 1]} {year})
                 </span>
                 <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/50 text-emerald-400 text-[10px] font-bold border border-emerald-800/40">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -354,7 +373,49 @@ export function TeamsClient({
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Period Selectors */}
+              <select
+                value={month}
+                onChange={(e) => handlePeriodChange(Number(e.target.value), year)}
+                className="h-8 bg-neutral-900 border border-neutral-700 rounded-lg px-2.5 text-xs text-neutral-200 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                title="Mois"
+              >
+                {MONTH_NAMES_FR.map((mName, idx) => (
+                  <option key={mName} value={idx + 1}>
+                    {mName}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={year}
+                onChange={(e) => handlePeriodChange(month, Number(e.target.value))}
+                className="h-8 bg-neutral-900 border border-neutral-700 rounded-lg px-2 text-xs text-neutral-200 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                title="Année"
+              >
+                {[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+
+              {/* Role Filter */}
+              <select
+                value={goalRoleFilter}
+                onChange={(e) => setGoalRoleFilter(e.target.value)}
+                className="h-8 bg-neutral-900 border border-neutral-700 rounded-lg px-2.5 text-xs text-neutral-200 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                title="Filtrer par rôle"
+              >
+                <option value="ALL">Tous les rôles ({goals.length})</option>
+                {distinctGoalRoles.map((r) => (
+                  <option key={r} value={r}>
+                    {ROLE_LABELS_FR[r] || r}
+                  </option>
+                ))}
+              </select>
+
               <button
                 onClick={handleSyncGoals}
                 disabled={isSyncing}
@@ -365,12 +426,14 @@ export function TeamsClient({
                 <span>{isSyncing ? "Calcul..." : "Actualiser"}</span>
               </button>
 
-              <button
-                onClick={() => setShowGoalModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-sm shadow-indigo-600/30 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" /> Nouvel Objectif
-              </button>
+              {isAdmin && (
+                <button
+                  onClick={() => setShowGoalModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-sm shadow-indigo-600/30 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Fixer Objectifs
+                </button>
+              )}
             </div>
           </div>
 
@@ -378,41 +441,83 @@ export function TeamsClient({
             <table className="w-full text-left text-sm border-collapse">
               <thead>
                 <tr className="border-b border-neutral-800 bg-neutral-950/40 text-neutral-400 text-xs uppercase font-semibold">
-                  <th className="py-3.5 px-4">Collaborateur</th>
+                  <th className="py-3.5 px-4">Collaborateur & Rôle</th>
                   <th className="py-3.5 px-4">Métrique</th>
                   <th className="py-3.5 px-4 text-center">Cible</th>
                   <th className="py-3.5 px-4 text-center">Réalisé en Direct ⚡</th>
                   <th className="py-3.5 px-4">Progression & Statut</th>
-                  {isPrivileged && <th className="py-3.5 px-4 text-right">Actions</th>}
+                  {isAdmin && <th className="py-3.5 px-4 text-right">Actions (Admin)</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-800/60">
-                {goals.length === 0 ? (
+                {filteredGoals.length === 0 ? (
                   <tr>
-                    <td colSpan={isPrivileged ? 6 : 5} className="py-12 text-center text-neutral-400">
+                    <td colSpan={isAdmin ? 6 : 5} className="py-12 text-center text-neutral-400">
                       Aucun objectif fixé pour ce mois.
                     </td>
                   </tr>
                 ) : (
-                  goals.map((g) => {
+                  filteredGoals.map((g) => {
                     const pct = Math.min(
                       100,
-                      Math.round((g.achievedValue / g.targetValue) * 100)
+                      g.targetValue > 0 ? Math.round((g.achievedValue / g.targetValue) * 100) : 0
                     );
                     const isOver = g.achievedValue > g.targetValue;
+                    const metricMeta = GOAL_METRICS_OPTIONS.find(
+                      (m) => m.value === g.metric || (g.metric === "CA" && m.value === "CA_DA")
+                    );
+                    const empRole = g.employee.user?.role;
+                    const isEditingThis = editingGoalId === g.id;
+
                     return (
                       <tr key={g.id} className="hover:bg-neutral-800/30 transition">
                         <td className="py-3 px-4 font-semibold text-neutral-200">
-                          <div>{g.employee.firstName} {g.employee.lastName}</div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span>{g.employee.firstName} {g.employee.lastName}</span>
+                            {empRole && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-300 border border-blue-500/20">
+                                {ROLE_LABELS_FR[empRole] || empRole}
+                              </span>
+                            )}
+                          </div>
                           <div className="text-[11px] text-neutral-400 font-normal">{g.employee.position}</div>
                         </td>
                         <td className="py-3 px-4">
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-indigo-950/60 text-indigo-400 border border-indigo-800/30">
-                            {g.metric}
+                            {metricMeta?.label || g.metric}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-center font-mono font-bold text-neutral-200">
-                          {g.targetValue}
+                          {isEditingThis && isAdmin ? (
+                            <div className="inline-flex items-center gap-1">
+                              <input
+                                type="number"
+                                min="1"
+                                value={editingGoalTarget}
+                                onChange={(e) => setEditingGoalTarget(Number(e.target.value))}
+                                className="w-24 h-7 px-2 rounded-lg bg-neutral-950 border border-indigo-500 text-xs font-mono text-center text-white focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleSaveGoalTarget(g.id)}
+                                disabled={isPending}
+                                className="p-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                                title="Valider"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingGoalId(null)}
+                                className="p-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 cursor-pointer"
+                                title="Annuler"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <span>{g.targetValue}</span>
+                          )}
                         </td>
                         <td className="py-3 px-4 text-center font-mono font-bold text-emerald-400">
                           <span className="inline-flex items-center gap-1.5">
@@ -454,9 +559,19 @@ export function TeamsClient({
                             </div>
                           </div>
                         </td>
-                        {isPrivileged && (
+                        {isAdmin && (
                           <td className="py-3 px-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                onClick={() => {
+                                  setEditingGoalId(g.id);
+                                  setEditingGoalTarget(g.targetValue);
+                                }}
+                                title="Modifier la cible"
+                                className="p-1 rounded bg-neutral-800 hover:bg-neutral-700 text-indigo-400 border border-neutral-700 transition cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
                               <button
                                 onClick={() =>
                                   handleUpdateGoalProgress(g.id, g.achievedValue, -1)
@@ -500,102 +615,14 @@ export function TeamsClient({
         </div>
       )}
 
-      {/* MODAL: NEW GOAL */}
-      {showGoalModal && (
-        <div
-          onClick={() => setShowGoalModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm cursor-pointer"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="cursor-default bg-neutral-900 border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl"
-          >
-            <div className="p-6 border-b border-neutral-800 flex items-center justify-between bg-neutral-950/50">
-              <div className="flex items-center gap-2.5">
-                <Target className="w-5 h-5 text-indigo-400" />
-                <h3 className="text-lg font-bold text-neutral-100">
-                  Fixer un Objectif Mensuel
-                </h3>
-              </div>
-              <button
-                onClick={() => setShowGoalModal(false)}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateGoal} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1.5">
-                  Collaborateur *
-                </label>
-                <select
-                  value={goalEmpId}
-                  onChange={(e) => setGoalEmpId(e.target.value)}
-                  required
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-sm text-neutral-200 focus:outline-none focus:border-indigo-500"
-                >
-                  <option value="">Sélectionner...</option>
-                  {employeesList.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.name} ({e.position})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1.5">
-                  Métrique de Performance *
-                </label>
-                <select
-                  value={goalMetric}
-                  onChange={(e) => setGoalMetric(e.target.value)}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-sm text-neutral-200 focus:outline-none focus:border-indigo-500"
-                >
-                  <option value="APPELS">Nombre d'Appels Passés</option>
-                  <option value="RENDEZ_VOUS">Rendez-vous Décrochés</option>
-                  <option value="CLIENTS">Nouveaux Clients Closés</option>
-                  <option value="CA_DA">Chiffre d'Affaires Généré (DA)</option>
-                  <option value="VIDEOS">Vidéos Montées & Livrées</option>
-                  <option value="DESIGNS">Créations Graphiques Validées</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1.5">
-                  Valeur Cible *
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  value={goalTarget}
-                  onChange={(e) => setGoalTarget(Number(e.target.value))}
-                  required
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-sm text-neutral-200 font-mono focus:outline-none focus:border-indigo-500"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowGoalModal(false)}
-                  className="px-4 py-2 rounded-xl text-neutral-400 hover:text-white text-sm"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition shadow-lg shadow-indigo-600/20 disabled:opacity-50"
-                >
-                  {isPending ? "Attribution..." : "Valider l'Objectif"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {/* MODAL: ADMIN GOALS (COLLABORATEURS & RÔLES) */}
+      {isAdmin && (
+        <AdminMonthlyGoalsModal
+          isOpen={showGoalModal}
+          onClose={() => setShowGoalModal(false)}
+          defaultMonth={month}
+          defaultYear={year}
+        />
       )}
     </div>
   );

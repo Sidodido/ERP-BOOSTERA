@@ -32,6 +32,7 @@ export default async function CollaborateursPage({
         initialRequests={requests}
         initialCollaborators={collaborators}
         initialTab={resolvedParams.tab}
+        currentUserRole={user.role}
       />
     </AppShell>
   );

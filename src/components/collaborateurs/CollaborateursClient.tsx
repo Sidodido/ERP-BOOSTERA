@@ -28,6 +28,7 @@ import {
   Phone,
   Calendar,
   Send,
+  Target,
 } from "lucide-react";
 import {
   approveRegistrationRequestAction,
@@ -39,6 +40,7 @@ import {
   updateUserRoleAction,
   getCollaboratorDetailAction,
 } from "@/actions/users-management";
+import { AdminMonthlyGoalsModal } from "@/components/goals/AdminMonthlyGoalsModal";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Role, UserStatus, DepartmentType } from "@prisma/client";
@@ -94,6 +96,7 @@ interface CollaborateursClientProps {
   initialRequests: RequestItem[];
   initialCollaborators: CollaboratorItem[];
   initialTab?: string;
+  currentUserRole?: string;
 }
 
 const DEPARTMENT_LABELS: Record<string, string> = {
@@ -130,9 +133,18 @@ export function CollaborateursClient({
   initialRequests,
   initialCollaborators,
   initialTab,
+  currentUserRole,
 }: CollaborateursClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const isExactAdmin = currentUserRole === "ADMIN";
+
+  const [goalModalState, setGoalModalState] = useState<{
+    isOpen: boolean;
+    mode: "USER" | "ROLE";
+    userId?: string;
+    role?: string;
+  }>({ isOpen: false, mode: "ROLE" });
 
   const [activeTab, setActiveTab] = useState<"REQUESTS" | "COLLABORATORS">(
     initialTab === "REQUESTS" ? "REQUESTS" : "COLLABORATORS"
@@ -411,7 +423,17 @@ export function CollaborateursClient({
         </div>
 
         {/* Action button */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          {isExactAdmin && (
+            <Button
+              size="sm"
+              onClick={() => setGoalModalState({ isOpen: true, mode: "ROLE", role: "SALES_REP" })}
+              className="gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer"
+            >
+              <Target className="w-3.5 h-3.5" />
+              <span>Fixer Objectifs Mensuels</span>
+            </Button>
+          )}
           <Button
             size="sm"
             onClick={() => router.push("/register")}
@@ -787,6 +809,24 @@ export function CollaborateursClient({
 
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1.5">
+                            {isExactAdmin && c.isActive && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setGoalModalState({
+                                    isOpen: true,
+                                    mode: "USER",
+                                    userId: c.id,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-300 border border-indigo-500/30 text-[11px] font-medium transition-colors cursor-pointer"
+                                title="Fixer les objectifs mensuels de ce collaborateur"
+                              >
+                                <Target className="w-3 h-3" />
+                                <span>Objectifs</span>
+                              </button>
+                            )}
+
                             <button
                               type="button"
                               onClick={() => handleOpenDetail(c.id)}
@@ -1256,6 +1296,15 @@ export function CollaborateursClient({
             )}
           </div>
         </div>
+      )}
+      {isExactAdmin && (
+        <AdminMonthlyGoalsModal
+          isOpen={goalModalState.isOpen}
+          onClose={() => setGoalModalState((prev) => ({ ...prev, isOpen: false }))}
+          initialMode={goalModalState.mode}
+          initialUserId={goalModalState.userId}
+          initialRole={goalModalState.role}
+        />
       )}
     </div>
   );

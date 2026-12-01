@@ -16,8 +16,11 @@ import {
   Clock,
   ArrowUpRight,
   Award,
+  Plus,
 } from "lucide-react";
 import type { MonthlyGoalDisplay } from "@/lib/goals-sync";
+import { ROLE_LABELS_FR } from "@/lib/goals-constants";
+import { AdminMonthlyGoalsModal } from "@/components/goals/AdminMonthlyGoalsModal";
 import { formatCurrency } from "@/lib/utils";
 
 interface MonthlyGoalsWidgetProps {
@@ -26,6 +29,7 @@ interface MonthlyGoalsWidgetProps {
   year?: number;
   userName?: string;
   showAdminLink?: boolean;
+  isExactAdmin?: boolean;
   title?: string;
   subtitle?: string;
   showEmployeeBadge?: boolean;
@@ -52,6 +56,7 @@ export function MonthlyGoalsWidget({
   year,
   userName,
   showAdminLink = false,
+  isExactAdmin = false,
   title,
   subtitle,
   showEmployeeBadge = false,
@@ -60,32 +65,51 @@ export function MonthlyGoalsWidget({
   const currentYearNum = year || new Date().getFullYear();
   const monthName = MONTH_NAMES[currentMonthNum - 1] || "";
 
+  const [goalModalOpen, setGoalModalOpen] = React.useState(false);
+  const [selectedRoleFilter, setSelectedRoleFilter] = React.useState<string>("ALL");
   const [selectedCollaborator, setSelectedCollaborator] = React.useState<string>(
     // Non-admin users (showEmployeeBadge=false) only see their own goals anyway,
     // but admins should start on "ALL" to see everyone
     showEmployeeBadge ? "ALL" : (userName || "ALL")
   );
 
+  // Extract distinct roles when showEmployeeBadge is true
+  const distinctRoles = React.useMemo(() => {
+    if (!showEmployeeBadge) return [];
+    const set = new Set<string>();
+    for (const g of goals) {
+      if (g.employeeRole) set.add(g.employeeRole);
+    }
+    return Array.from(set);
+  }, [goals, showEmployeeBadge]);
+
   // Extract distinct collaborators if showEmployeeBadge is true
   const distinctEmployees = React.useMemo(() => {
     if (!showEmployeeBadge) return [];
-    const map = new Map<string, { id: string; name: string; position?: string }>();
+    const map = new Map<string, { id: string; name: string; position?: string; role?: string }>();
     for (const g of goals) {
+      if (selectedRoleFilter !== "ALL" && g.employeeRole !== selectedRoleFilter) continue;
       if (g.employeeName) {
         map.set(g.employeeName, {
           id: g.employeeId,
           name: g.employeeName,
           position: g.position,
+          role: g.employeeRole,
         });
       }
     }
     return Array.from(map.values());
-  }, [goals, showEmployeeBadge]);
+  }, [goals, showEmployeeBadge, selectedRoleFilter]);
+
+  const roleFilteredGoals = React.useMemo(() => {
+    if (!showEmployeeBadge || selectedRoleFilter === "ALL") return goals;
+    return goals.filter((g) => g.employeeRole === selectedRoleFilter);
+  }, [goals, showEmployeeBadge, selectedRoleFilter]);
 
   const filteredGoals = React.useMemo(() => {
-    if (selectedCollaborator === "ALL") return goals;
-    return goals.filter((g) => g.employeeName === selectedCollaborator);
-  }, [goals, selectedCollaborator]);
+    if (selectedCollaborator === "ALL") return roleFilteredGoals;
+    return roleFilteredGoals.filter((g) => g.employeeName === selectedCollaborator);
+  }, [roleFilteredGoals, selectedCollaborator]);
 
   // Group goals by collaborator for team overview
   const goalsByCollaborator = React.useMemo(() => {
@@ -94,6 +118,7 @@ export function MonthlyGoalsWidget({
       string,
       {
         employeeName: string;
+        employeeRole?: string;
         position?: string;
         goals: MonthlyGoalDisplay[];
         completedCount: number;
@@ -101,11 +126,12 @@ export function MonthlyGoalsWidget({
       }
     >();
 
-    for (const g of goals) {
+    for (const g of roleFilteredGoals) {
       const name = g.employeeName || "Non assigné";
       if (!map.has(name)) {
         map.set(name, {
           employeeName: name,
+          employeeRole: g.employeeRole,
           position: g.position,
           goals: [],
           completedCount: 0,
@@ -122,7 +148,7 @@ export function MonthlyGoalsWidget({
     }
 
     return Array.from(map.values());
-  }, [goals, showEmployeeBadge]);
+  }, [roleFilteredGoals, showEmployeeBadge]);
 
   const totalGoals = filteredGoals.length;
   const completedGoals = filteredGoals.filter((g) => g.achievedValue >= g.targetValue).length;
@@ -168,35 +194,59 @@ export function MonthlyGoalsWidget({
 
   if (totalGoals === 0) {
     return (
-      <div className="p-4 rounded-2xl bg-neutral-900/60 border border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
-            <Target className="w-5 h-5 text-indigo-400" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-neutral-200">
-                Objectifs Mensuels ({monthName} {currentYearNum})
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-800 text-neutral-400 border border-neutral-700">
-                Non assigné
-              </span>
+      <>
+        <div className="p-4 rounded-2xl bg-neutral-900/60 border border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
+              <Target className="w-5 h-5 text-indigo-400" />
             </div>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              Aucun objectif fixé pour ce mois. Vos activités restent automatiquement enregistrées.
-            </p>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-neutral-200">
+                  Objectifs Mensuels ({monthName} {currentYearNum})
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-800 text-neutral-400 border border-neutral-700">
+                  Non assigné
+                </span>
+              </div>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Aucun objectif fixé pour ce mois. Vos activités restent automatiquement enregistrées.
+              </p>
+            </div>
           </div>
+          {(isExactAdmin || showAdminLink) && (
+            <div className="flex items-center gap-2 shrink-0">
+              {isExactAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setGoalModalOpen(true)}
+                  className="text-xs font-semibold px-3.5 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Fixer des Objectifs</span>
+                </button>
+              )}
+              {showAdminLink && (
+                <Link
+                  href="/equipes?tab=GOALS"
+                  className="text-xs font-semibold px-3 py-2 rounded-xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-600/30 transition flex items-center gap-1.5"
+                >
+                  <span>Gérer</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              )}
+            </div>
+          )}
         </div>
-        {showAdminLink && (
-          <Link
-            href="/equipes?tab=GOALS"
-            className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-600/30 transition flex items-center gap-1.5 shrink-0"
-          >
-            <span>Fixer un objectif</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
+        {isExactAdmin && (
+          <AdminMonthlyGoalsModal
+            isOpen={goalModalOpen}
+            onClose={() => setGoalModalOpen(false)}
+            defaultMonth={currentMonthNum}
+            defaultYear={currentYearNum}
+          />
         )}
-      </div>
+      </>
     );
   }
 
@@ -227,13 +277,23 @@ export function MonthlyGoalsWidget({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <div className="text-xs font-medium text-slate-700 dark:text-neutral-300 bg-white dark:bg-neutral-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-neutral-800 flex items-center gap-2 shadow-xs">
             <Award className="w-3.5 h-3.5 text-amber-500" />
             <span>
               <strong className="text-emerald-600 dark:text-emerald-400">{completedGoals}</strong> / {totalGoals} objectifs atteints
             </span>
           </div>
+          {isExactAdmin && (
+            <button
+              type="button"
+              onClick={() => setGoalModalOpen(true)}
+              className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Fixer Objectifs</span>
+            </button>
+          )}
           <Link
             href="/equipes?tab=GOALS"
             className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 flex items-center gap-1 font-semibold transition"
@@ -244,9 +304,27 @@ export function MonthlyGoalsWidget({
         </div>
       </div>
 
-      {/* Collaborator Filter Pills (if multiple employees available) */}
-      {showEmployeeBadge && distinctEmployees.length > 1 && (
+      {/* Role + Collaborator Filter Pills (if multiple employees available) */}
+      {showEmployeeBadge && (distinctEmployees.length > 1 || distinctRoles.length > 1) && (
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+          {distinctRoles.length > 1 && (
+            <select
+              value={selectedRoleFilter}
+              onChange={(e) => {
+                setSelectedRoleFilter(e.target.value);
+                setSelectedCollaborator("ALL");
+              }}
+              className="h-7 px-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 border border-slate-200 dark:border-neutral-800 focus:outline-none focus:border-indigo-500 shrink-0 cursor-pointer"
+              title="Filtrer par rôle"
+            >
+              <option value="ALL">Tous les rôles</option>
+              {distinctRoles.map((role) => (
+                <option key={role} value={role}>
+                  {ROLE_LABELS_FR[role] || role}
+                </option>
+              ))}
+            </select>
+          )}
           <button
             type="button"
             onClick={() => setSelectedCollaborator("ALL")}
@@ -260,7 +338,7 @@ export function MonthlyGoalsWidget({
           </button>
           {distinctEmployees.map((emp) => {
             const isSelected = selectedCollaborator === emp.name;
-            const empGoalsCount = goals.filter((g) => g.employeeName === emp.name).length;
+            const empGoalsCount = roleFilteredGoals.filter((g) => g.employeeName === emp.name).length;
             return (
               <button
                 key={emp.id || emp.name}
@@ -309,6 +387,11 @@ export function MonthlyGoalsWidget({
                           <h3 className="text-sm font-bold text-slate-900 dark:text-neutral-100">
                             {collab.employeeName}
                           </h3>
+                          {collab.employeeRole && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 font-semibold">
+                              {ROLE_LABELS_FR[collab.employeeRole] || collab.employeeRole}
+                            </span>
+                          )}
                           {collab.position && (
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-neutral-300 border border-slate-200 dark:border-neutral-700 font-medium">
                               {collab.position}
@@ -571,6 +654,14 @@ export function MonthlyGoalsWidget({
             );
           })}
         </div>
+      )}
+      {isExactAdmin && (
+        <AdminMonthlyGoalsModal
+          isOpen={goalModalOpen}
+          onClose={() => setGoalModalOpen(false)}
+          defaultMonth={currentMonthNum}
+          defaultYear={currentYearNum}
+        />
       )}
     </div>
   );

@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma, TaskStatus, DepartmentType } from "@prisma/client";
+import { DEFAULT_GOALS_BY_ROLE } from "@/lib/goals-constants";
 
 export interface MonthlyGoalDisplay {
   id: string;
   employeeId: string;
   employeeName?: string;
+  employeeRole?: string;
   position?: string;
   metric: string;
   metricLabel: string;
@@ -199,6 +201,7 @@ export async function syncAllGoalsForMonth(month: number, year: number) {
           lastName: true,
           position: true,
           department: true,
+          user: { select: { role: true } },
         },
       },
     },
@@ -236,6 +239,7 @@ export async function syncAllGoalsForMonth(month: number, year: number) {
       id: goal.id,
       employeeId: goal.employeeId,
       employeeName: `${goal.employee.firstName} ${goal.employee.lastName}`,
+      employeeRole: goal.employee.user?.role,
       position: goal.employee.position,
       metric: goal.metric,
       metricLabel: conf.label,
@@ -335,51 +339,6 @@ export async function ensureEmployeeProfile(user: {
 }
 
 /**
- * Default goals per user role — used when no goals exist for the month
- */
-const DEFAULT_GOALS_BY_ROLE: Record<string, { metric: string; targetValue: number }[]> = {
-  SALES_REP: [
-    { metric: "APPELS", targetValue: 400 },
-    { metric: "RENDEZ_VOUS", targetValue: 30 },
-    { metric: "CLIENTS", targetValue: 3 },
-  ],
-  COMMERCIAL_DIRECTOR: [
-    { metric: "APPELS", targetValue: 200 },
-    { metric: "CLIENTS", targetValue: 5 },
-  ],
-  SALES_DIRECTOR: [
-    { metric: "APPELS", targetValue: 200 },
-    { metric: "CLIENTS", targetValue: 5 },
-  ],
-  ADMIN: [
-    { metric: "APPELS", targetValue: 100 },
-    { metric: "CLIENTS", targetValue: 5 },
-  ],
-  TECH_LEAD: [
-    { metric: "VIDEOS", targetValue: 15 },
-    { metric: "CREATIONS", targetValue: 20 },
-  ],
-  DEVELOPER: [{ metric: "CREATIONS", targetValue: 15 }],
-  DESIGNER: [
-    { metric: "DESIGNS", targetValue: 20 },
-    { metric: "CREATIONS", targetValue: 25 },
-  ],
-  VIDEO_EDITOR: [{ metric: "VIDEOS", targetValue: 20 }],
-  HR: [
-    { metric: "APPELS", targetValue: 50 },
-    { metric: "CREATIONS", targetValue: 10 },
-  ],
-  ACCOUNTANT: [
-    { metric: "APPELS", targetValue: 50 },
-    { metric: "CLIENTS", targetValue: 2 },
-  ],
-  COMMUNITY_MANAGER: [
-    { metric: "CREATIONS", targetValue: 20 },
-    { metric: "APPELS", targetValue: 100 },
-  ],
-};
-
-/**
  * Récupère et synchronise en direct les objectifs mensuels pour un utilisateur connecté.
  * Si aucun objectif n'est défini pour ce mois, crée automatiquement des objectifs
  * par défaut selon le rôle de l'employé.
@@ -473,6 +432,7 @@ export async function getUserMonthlyGoals(
       id: goal.id,
       employeeId: goal.employeeId,
       employeeName: `${employee.firstName} ${employee.lastName}`,
+      employeeRole: employee.user?.role,
       position: employee.position,
       metric: goal.metric,
       metricLabel: conf.label,

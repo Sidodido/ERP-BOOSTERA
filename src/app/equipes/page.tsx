@@ -8,13 +8,15 @@ import { TeamsClient } from "@/components/teams/TeamsClient";
 export default async function EquipesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ tab?: string }>;
+  searchParams?: Promise<{ tab?: string; month?: string; year?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   const resolvedSearchParams = searchParams ? await searchParams : {};
-  const data = await getTeamsDataAction();
+  const monthParam = resolvedSearchParams?.month ? parseInt(resolvedSearchParams.month, 10) : undefined;
+  const yearParam = resolvedSearchParams?.year ? parseInt(resolvedSearchParams.year, 10) : undefined;
+  const data = await getTeamsDataAction(monthParam, yearParam);
 
   return (
     <AppShell>

@@ -415,7 +415,8 @@ export function ExecutiveDashboard({ metrics, userName }: ExecutiveDashboardProp
             : metrics.myMonthlyGoals || []
         }
         userName={userName}
-        showAdminLink={metrics.isAdmin}
+        showAdminLink={metrics.role === "ADMIN"}
+        isExactAdmin={metrics.role === "ADMIN"}
         title={
           metrics.allTeamGoals && metrics.allTeamGoals.length > 0
             ? "Objectifs Mensuels des Collaborateurs (Supervision Équipe)"
