@@ -22,20 +22,20 @@ export interface ThemeConfig {
 }
 
 export const THEMES: Record<ThemeName, ThemeConfig> = {
-  // ==================== 1. THÈME CLAIR (PAR DÉFAUT) ====================
+  // ==================== 1. THÈME CLAIR VECTORA (PAR DÉFAUT) ====================
   light: {
     id: "light",
-    name: "Clair Moderne",
-    subtitle: "Thème Clair (Par Défaut)",
-    description: "Interface lumineuse, pure et nette — Optimale pour la clarté et le confort de travail au quotidien.",
+    name: "Vectora Clair",
+    subtitle: "Palette Officielle Vectora Digital",
+    description: "Interface lumineuse et haute précision aux couleurs du logo Vectora Digital : bleu électrique, cyan et violet.",
     category: "light",
     mode: "light",
-    dotColor: "bg-blue-600",
-    gradient: "from-blue-600 to-indigo-600",
-    badgeColor: "bg-blue-100 text-blue-800 border-blue-200",
-    previewBg: "bg-[#f8fafc]",
-    primaryHex: "#2563eb",
-    bgHex: "#f8fafc",
+    dotColor: "bg-[#0075ff]",
+    gradient: "from-[#0bd7f5] via-[#0075ff] to-[#7c1dfb]",
+    badgeColor: "bg-blue-100 text-[#005ee0] border-blue-200",
+    previewBg: "bg-[#f5f7ff]",
+    primaryHex: "#0075ff",
+    bgHex: "#f5f7ff",
   },
 
   // ==================== 2. THÈME SOMBRE ====================

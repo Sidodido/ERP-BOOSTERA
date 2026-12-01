@@ -75,7 +75,7 @@ export function ThemeFloatingButton() {
         {theme === "glass" && <Smartphone className="w-4 h-4 text-sky-400" />}
 
         <span className="hidden sm:inline">Thème :</span>
-        <span className="font-bold text-white">{currentTheme.name}</span>
+        <span className="font-bold text-neutral-100">{currentTheme.name}</span>
 
         {expanded ? (
           <ChevronDown className="w-3.5 h-3.5 text-neutral-400 group-hover:text-white" />
