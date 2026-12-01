@@ -331,34 +331,36 @@ export function Sidebar({
         {/* Brand Header */}
         <div className="sidebar-brand-header h-16 flex items-center justify-between px-3.5 border-b border-neutral-800/80">
           {!collapsed && (
-            <Link href="/dashboard" scroll={false} className="flex items-center gap-2.5 group">
+            <Link href="/dashboard" scroll={false} className="flex items-center gap-2.5 group min-w-0">
               <div className="sidebar-brand-logo-container w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1 shadow-md shadow-blue-500/15 border border-neutral-800 shrink-0 group-hover:scale-105 transition-transform">
                 <Image
                   src="/logo.png"
-                  alt="BOOSTERA Logo"
+                  alt="Vectora Digital Logo"
                   width={34}
                   height={34}
                   className="w-full h-full object-contain"
                   priority
                 />
               </div>
-              <div className="flex flex-col">
-                <span className="sidebar-brand-title font-extrabold text-sm tracking-wider text-neutral-100 flex items-center gap-1.5">
-                  BOOSTERA
-                  <span className="sidebar-brand-badge text-[10px] font-semibold px-1.5 py-0.2 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">
+              <div className="flex flex-col min-w-0">
+                <span className="sidebar-brand-title font-extrabold text-[12.5px] tracking-wide text-neutral-100 flex items-center gap-1 whitespace-nowrap">
+                  VECTORA DIGITAL
+                </span>
+                <span className="sidebar-brand-subtitle text-[10px] text-neutral-500 flex items-center gap-1.5">
+                  <span className="sidebar-brand-badge text-[9px] font-semibold px-1.5 py-0 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">
                     ERP
                   </span>
+                  <span className="truncate">Agence Digitale</span>
                 </span>
-                <span className="sidebar-brand-subtitle text-[10px] text-neutral-500">SaaS Agence Digitale</span>
               </div>
             </Link>
           )}
 
           {collapsed && (
-            <div className="sidebar-brand-logo-container w-9 h-9 mx-auto rounded-xl bg-white flex items-center justify-center p-1 shadow-md shadow-blue-500/15 border border-neutral-800" title="BOOSTERA ERP">
+            <div className="sidebar-brand-logo-container w-9 h-9 mx-auto rounded-xl bg-white flex items-center justify-center p-1 shadow-md shadow-blue-500/15 border border-neutral-800" title="VECTORA DIGITAL ERP">
               <Image
                 src="/logo.png"
-                alt="BOOSTERA"
+                alt="Vectora Digital"
                 width={32}
                 height={32}
                 className="w-full h-full object-contain"
@@ -514,21 +516,23 @@ export function Sidebar({
                 <div className="sidebar-brand-logo-container w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1 shadow-md shadow-blue-500/15 border border-neutral-800 shrink-0">
                   <Image
                     src="/logo.png"
-                    alt="BOOSTERA Logo"
+                    alt="Vectora Digital Logo"
                     width={34}
                     height={34}
                     className="w-full h-full object-contain"
                     priority
                   />
                 </div>
-                <div className="flex flex-col">
-                  <span className="sidebar-brand-title font-extrabold text-sm tracking-wider text-neutral-100 flex items-center gap-1.5">
-                    BOOSTERA
-                    <span className="sidebar-brand-badge text-[10px] font-semibold px-1.5 py-0.2 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">
+                <div className="flex flex-col min-w-0">
+                  <span className="sidebar-brand-title font-extrabold text-[12.5px] tracking-wide text-neutral-100 flex items-center gap-1 whitespace-nowrap">
+                    VECTORA DIGITAL
+                  </span>
+                  <span className="sidebar-brand-subtitle text-[10px] text-neutral-500 flex items-center gap-1.5">
+                    <span className="sidebar-brand-badge text-[9px] font-semibold px-1.5 py-0 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">
                       ERP
                     </span>
+                    <span className="truncate">Agence Digitale</span>
                   </span>
-                  <span className="sidebar-brand-subtitle text-[10px] text-neutral-500">SaaS Agence Digitale</span>
                 </div>
               </Link>
 

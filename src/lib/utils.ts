@@ -92,7 +92,7 @@ export function buildWhatsAppUrl(
   const targetName = contactName?.trim() || companyName?.trim() || "Bonjour";
   const message = `Bonjour ${targetName},
 
-Suite à notre échange téléphonique, je vous transmets comme convenu un récapitulatif de nos services chez BOOSTERA Agency.
+Suite à notre échange téléphonique, je vous transmets comme convenu un récapitulatif de nos services chez Vectora Digital Agency.
 
 Nous accompagnons les professionnels et entreprises dans le développement de leur visibilité et l'acquisition de nouveaux clients :
 🎬 Production vidéo & Reels percutants (tournage pro sur site & montage dynamique)
@@ -105,7 +105,7 @@ Nous proposons des formules complètes clé en main adaptées à vos besoins (Pa
 N'hésitez pas si vous avez des questions ou pour convenir d'un rendez-vous de présentation.
 
 Bien cordialement,
-L'équipe BOOSTERA Agency
+L'équipe Vectora Digital Agency
 contact@boostera.dz`;
 
   return `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;

@@ -1689,7 +1689,7 @@ export function DailyAttendanceWidget() {
                       <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl p-3.5 space-y-2 text-xs text-neutral-400">
                         <div className="font-bold text-neutral-300 flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
                           <Info className="w-3.5 h-3.5 text-indigo-400" />
-                          Règles & Bonnes Pratiques de Repos BOOSTERA :
+                          Règles & Bonnes Pratiques de Repos Vectora Digital :
                         </div>
                         <ul className="list-disc list-inside space-y-1 text-[11px] text-neutral-400 pl-1">
                           <li>

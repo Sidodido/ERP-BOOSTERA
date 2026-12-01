@@ -73,7 +73,7 @@ export function buildGoogleCalendarUrl(event: CalendarEventData): string {
   if (event.description) {
     descriptionParts.push(`\n📝 Notes & Détails :\n${event.description}`);
   }
-  descriptionParts.push(`\n🔗 Rendez-vous géré dans le CRM Boostera`);
+  descriptionParts.push(`\n🔗 Rendez-vous géré dans le CRM Vectora Digital`);
 
   const fullDescription = descriptionParts.join("\n");
 
@@ -138,7 +138,7 @@ export function downloadIcsFile(event: CalendarEventData) {
   const icsContent = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Boostera CRM//FR",
+    "PRODID:-//Vectora Digital CRM//FR",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",

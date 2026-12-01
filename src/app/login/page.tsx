@@ -126,18 +126,18 @@ function LoginForm() {
     <div className="w-full max-w-md space-y-6 relative z-10">
       {/* Brand Header */}
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center justify-center p-2.5 rounded-3xl bg-white shadow-2xl shadow-blue-500/25 mb-1 border border-neutral-800">
+        <div className="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-white shadow-2xl shadow-blue-500/20 mb-1 border border-neutral-800/40">
           <Image
-            src="/logo.png"
-            alt="BOOSTERA Logo"
-            width={76}
-            height={76}
-            className="w-18 h-18 object-contain"
+            src="/logo-full.png"
+            alt="Vectora Digital Logo"
+            width={260}
+            height={71}
+            className="h-12 w-auto object-contain"
             priority
           />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-100 flex items-center justify-center gap-2">
-          BOOSTERA
+        <h1 className="text-lg font-bold tracking-tight text-neutral-100 flex items-center justify-center gap-2">
+          VECTORA DIGITAL
           <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-semibold">
             ERP v1.0
           </span>

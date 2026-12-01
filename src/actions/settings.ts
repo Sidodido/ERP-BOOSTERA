@@ -170,7 +170,7 @@ export async function getSettingsDataAction() {
       todayAbsents,
     },
     agencyConfig: {
-      name: "BOOSTERA Agency",
+      name: "Vectora Digital Agency",
       address: "Kouba, Alger, Algérie",
       phone: "+213 (0) 550 00 00 00",
       email: "contact@boostera.dz",

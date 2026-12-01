@@ -539,7 +539,7 @@ export function ParametresClient({
     link.setAttribute("href", url);
     link.setAttribute(
       "download",
-      `registre_pointages_boostera_${new Date().toISOString().split("T")[0]}.csv`
+      `registre_pointages_vectora_digital_${new Date().toISOString().split("T")[0]}.csv`
     );
     document.body.appendChild(link);
     link.click();

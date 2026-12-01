@@ -311,8 +311,8 @@ export const PAYMENT_METHODS = {
 } as const;
 
 export const AGENCY_DETAILS = {
-  name: "BOOSTERA",
-  legalName: "BOOSTERA DIGITAL SARL",
+  name: "VECTORA DIGITAL",
+  legalName: "VECTORA DIGITAL SARL",
   activity: "Agence Digitale, Développement Web, Mobile & SaaS ERP",
   address: "Alger, Algérie",
   wilaya: "Alger, Algérie",

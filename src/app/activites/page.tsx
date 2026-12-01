@@ -6,7 +6,7 @@ import { ActivitiesClient } from "@/components/activities/ActivitiesClient";
 import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata = {
-  title: "Activités & Performance Équipe | CRM Boostera",
+  title: "Activités & Performance Équipe | Vectora Digital CRM",
   description: "Journal en direct de toutes les actions, clics WhatsApp/Téléphone, tours des pauses et performances de l'équipe",
 };
 

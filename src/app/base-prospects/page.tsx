@@ -7,7 +7,7 @@ import { BaseProspectsClient } from "@/components/prospection/BaseProspectsClien
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Base de Données Globale des Prospects | CRM Boostera",
+  title: "Base de Données Globale des Prospects | Vectora Digital CRM",
   description: "Répertoire centralisé et complet de tous les prospects du CRM.",
 };
 

@@ -5,7 +5,7 @@ import { getTechnicianCalendarData } from "@/actions/production";
 import { TechnicianCalendarClient } from "@/components/production/TechnicianCalendarClient";
 
 export const metadata = {
-  title: "Calendrier Tâches Technicien | BOOSTERA CRM",
+  title: "Calendrier Tâches Technicien | Vectora Digital CRM",
   description: "Calendrier mensuel des tâches de production issues des packs signés et en préparation.",
 };
 

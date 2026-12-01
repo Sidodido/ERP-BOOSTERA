@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "BOOSTERA — ERP & CRM",
-    short_name: "BOOSTERA",
-    description: "Plateforme ERP, CRM, Opérations & Finance pour BOOSTERA",
+    name: "VECTORA DIGITAL — ERP & CRM",
+    short_name: "VECTORA DIGITAL",
+    description: "Plateforme ERP, CRM, Opérations & Finance pour Vectora Digital",
     start_url: "/dashboard",
     display: "standalone",
     background_color: "#080b11",

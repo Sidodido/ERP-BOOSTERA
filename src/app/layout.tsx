@@ -16,12 +16,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BOOSTERA — ERP & CRM",
-  description: "Plateforme unifiée ERP, CRM, Opérations, Finance & RH pour BOOSTERA",
-  applicationName: "BOOSTERA",
+  title: "VECTORA DIGITAL — ERP & CRM",
+  description: "Plateforme unifiée ERP, CRM, Opérations, Finance & RH pour Vectora Digital",
+  applicationName: "VECTORA DIGITAL",
   appleWebApp: {
     capable: true,
-    title: "BOOSTERA",
+    title: "VECTORA DIGITAL",
     statusBarStyle: "black-translucent",
   },
   icons: {

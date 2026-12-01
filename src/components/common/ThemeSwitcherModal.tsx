@@ -36,7 +36,7 @@ export function ThemeSwitcherModal() {
     <Modal
       isOpen={isModalOpen}
       onClose={() => setIsModalOpen(false)}
-      title="Ambiance & Thèmes BOOSTERA"
+      title="Ambiance & Thèmes Vectora Digital"
       description="Choisissez votre style d'affichage : Clair (Par Défaut), Sombre ou le style verre dépoli iPhone Glass."
       maxWidth="3xl"
     >

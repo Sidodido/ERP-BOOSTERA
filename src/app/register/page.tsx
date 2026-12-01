@@ -80,13 +80,13 @@ export default function RegisterPage() {
       <div className="w-full max-w-xl space-y-6 relative z-10">
         {/* Brand Header */}
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center justify-center p-2.5 rounded-3xl bg-white shadow-2xl shadow-blue-500/25 mb-1 border border-neutral-800">
+          <div className="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-white shadow-2xl shadow-blue-500/20 mb-1 border border-neutral-800/40">
             <Image
-              src="/logo.png"
-              alt="BOOSTERA Logo"
-              width={70}
-              height={70}
-              className="w-16 h-16 object-contain"
+              src="/logo-full.png"
+              alt="Vectora Digital Logo"
+              width={240}
+              height={66}
+              className="h-11 w-auto object-contain"
               priority
             />
           </div>
@@ -97,7 +97,7 @@ export default function RegisterPage() {
             </span>
           </h1>
           <p className="text-xs text-neutral-400 max-w-md mx-auto">
-            Créez votre demande pour rejoindre la plateforme BOOSTERA. Un e-mail de confirmation vous sera transmis avant validation par la direction.
+            Créez votre demande pour rejoindre la plateforme Vectora Digital. Un e-mail de confirmation vous sera transmis avant validation par la direction.
           </p>
         </div>
 

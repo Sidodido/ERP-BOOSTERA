@@ -118,7 +118,7 @@ export function ProspectAiEmailModal({
     if (!prospect) return;
 
     const targetName = prospect.contactName?.trim() || prospect.companyName?.trim() || "Madame, Monsieur";
-    const subject = `BOOSTERA Agency — Présentation de nos offres & Recommandation personnalisée pour ${prospect.companyName}`;
+    const subject = `Vectora Digital Agency — Présentation de nos offres & Recommandation personnalisée pour ${prospect.companyName}`;
 
     let packHighlightText = "";
     if (selectedPack === "STARTER") {
@@ -146,7 +146,7 @@ export function ProspectAiEmailModal({
 
     const body = `Bonjour ${targetName},
 
-Suite à notre échange téléphonique, je vous transmets comme convenu la présentation des solutions digitales proposées par l'agence BOOSTERA pour dynamiser l'activité de ${prospect.companyName}.
+Suite à notre échange téléphonique, je vous transmets comme convenu la présentation des solutions digitales proposées par l'agence Vectora Digital pour dynamiser l'activité de ${prospect.companyName}.
 
 Compte tenu de votre positionnement dans le secteur "${prospect.sector || "votre activité"}", nous vous recommandons tout particulièrement :
 
@@ -165,7 +165,7 @@ Restant à votre entière disposition,
 
 Bien cordialement,
 
-L'équipe commerciale BOOSTERA Agency
+L'équipe commerciale Vectora Digital Agency
 Tél : 0560 00 00 00 | contact@boostera.dz
 Alger, Algérie`;
 

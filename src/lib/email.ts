@@ -39,7 +39,7 @@ function getTransporter(): Transporter | null {
 }
 
 export async function sendEmail({ to, subject, html, text }: SendEmailParams): Promise<{ success: boolean; simulated?: boolean }> {
-  const from = process.env.SMTP_FROM || '"BOOSTERA ERP" <devnovainfo@gmail.com>';
+  const from = process.env.SMTP_FROM || '"VECTORA DIGITAL ERP" <devnovainfo@gmail.com>';
   const transport = getTransporter();
 
   if (!transport) {
@@ -69,7 +69,7 @@ export async function sendEmail({ to, subject, html, text }: SendEmailParams): P
 }
 
 // ============================================================
-// TEMPLATES HTML TRANSACTIONNELS PROFESSIONNELS (BRAND BOOSTERA)
+// TEMPLATES HTML TRANSACTIONNELS PROFESSIONNELS (BRAND VECTORA DIGITAL)
 // ============================================================
 
 function baseEmailTemplate(title: string, content: string): string {
@@ -91,11 +91,11 @@ function baseEmailTemplate(title: string, content: string): string {
             <td style="padding: 30px 35px 20px 35px; border-bottom: 1px solid #1f293d; text-align: left;">
               <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td style="width: 38px; height: 38px; background: linear-gradient(135deg, #2563eb, #4f46e5); border-radius: 12px; text-align: center; vertical-align: middle; color: #ffffff; font-weight: 900; font-size: 18px;">
-                    B
+                  <td style="width: 38px; height: 38px; background: linear-gradient(135deg, #0ea5e9, #4f46e5, #7c3aed); border-radius: 12px; text-align: center; vertical-align: middle; color: #ffffff; font-weight: 900; font-size: 18px;">
+                    V
                   </td>
                   <td style="padding-left: 12px;">
-                    <span style="font-size: 16px; font-weight: 800; letter-spacing: 1px; color: #ffffff;">BOOSTERA</span>
+                    <span style="font-size: 16px; font-weight: 800; letter-spacing: 1px; color: #ffffff;">VECTORA DIGITAL</span>
                     <span style="font-size: 10px; font-weight: 700; padding: 2px 6px; background-color: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); border-radius: 9999px; margin-left: 6px;">ERP</span>
                     <div style="font-size: 11px; color: #64748b; margin-top: 1px;">Plateforme SaaS Agence Digitale & ERP</div>
                   </td>
@@ -114,7 +114,7 @@ function baseEmailTemplate(title: string, content: string): string {
           <!-- Footer -->
           <tr>
             <td style="padding: 20px 35px; background-color: #0c101a; border-top: 1px solid #1f293d; font-size: 11px; color: #64748b; text-align: center;">
-              Cet e-mail a été envoyé automatiquement par le système sécurisé de BOOSTERA ERP.<br>
+              Cet e-mail a été envoyé automatiquement par le système sécurisé de VECTORA DIGITAL ERP.<br>
               Si vous n'êtes pas à l'origine de cette demande, veuillez ignorer ce message ou contacter la direction.
             </td>
           </tr>
@@ -134,7 +134,7 @@ export async function sendVerificationEmail(to: string, name: string, verificati
     </h2>
     <p style="margin-bottom: 20px; color: #94a3b8;">
       Bonjour <strong>${name}</strong>,<br>
-      Votre demande de compte collaborateur sur la plateforme ERP de BOOSTERA a bien été enregistrée. Pour poursuivre la validation, veuillez confirmer que cette adresse e-mail vous appartient.
+      Votre demande de compte collaborateur sur la plateforme ERP de VECTORA DIGITAL a bien été enregistrée. Pour poursuivre la validation, veuillez confirmer que cette adresse e-mail vous appartient.
     </p>
     
     <div style="text-align: center; margin: 30px 0;">
@@ -154,8 +154,8 @@ export async function sendVerificationEmail(to: string, name: string, verificati
 
   return sendEmail({
     to,
-    subject: "Vérification de votre adresse e-mail — BOOSTERA ERP",
-    html: baseEmailTemplate("Vérification d'e-mail — BOOSTERA", content),
+    subject: "Vérification de votre adresse e-mail — VECTORA DIGITAL ERP",
+    html: baseEmailTemplate("Vérification d'e-mail — VECTORA DIGITAL", content),
   });
 }
 
@@ -207,8 +207,8 @@ export async function sendAdminNewRegistrationNotification(params: {
 
   return sendEmail({
     to: params.adminEmail,
-    subject: `[Nouvelle Inscription] ${params.applicantName} (${params.applicantEmail}) — BOOSTERA ERP`,
-    html: baseEmailTemplate("Nouvelle demande d'inscription — BOOSTERA", content),
+    subject: `[Nouvelle Inscription] ${params.applicantName} (${params.applicantEmail}) — VECTORA DIGITAL ERP`,
+    html: baseEmailTemplate("Nouvelle demande d'inscription — VECTORA DIGITAL", content),
   });
 }
 
@@ -222,7 +222,7 @@ export async function sendAccountApprovedEmail(to: string, name: string, loginUr
     </h2>
     <p style="margin-bottom: 20px; color: #94a3b8;">
       Bonjour <strong>${name}</strong>,<br>
-      La direction générale de BOOSTERA a validé votre accès à l'ERP. Vous pouvez dès à présent vous connecter avec votre adresse e-mail et le mot de passe défini lors de votre inscription.
+      La direction générale de VECTORA DIGITAL a validé votre accès à l'ERP. Vous pouvez dès à présent vous connecter avec votre adresse e-mail et le mot de passe défini lors de votre inscription.
     </p>
 
     <div style="text-align: center; margin: 30px 0;">
@@ -238,8 +238,8 @@ export async function sendAccountApprovedEmail(to: string, name: string, loginUr
 
   return sendEmail({
     to,
-    subject: "Votre compte collaborateur a été approuvé — BOOSTERA ERP",
-    html: baseEmailTemplate("Compte Approuvé — BOOSTERA", content),
+    subject: "Votre compte collaborateur a été approuvé — VECTORA DIGITAL ERP",
+    html: baseEmailTemplate("Compte Approuvé — VECTORA DIGITAL", content),
   });
 }
 
@@ -253,7 +253,7 @@ export async function sendAccountRejectedEmail(to: string, name: string, reason?
     </h2>
     <p style="margin-bottom: 16px; color: #94a3b8;">
       Bonjour <strong>${name}</strong>,<br>
-      Nous vous informons que votre demande d'accès à l'ERP BOOSTERA n'a pas été retenue par l'administration.
+      Nous vous informons que votre demande d'accès à l'ERP VECTORA DIGITAL n'a pas été retenue par l'administration.
     </p>
 
     ${
@@ -274,8 +274,8 @@ export async function sendAccountRejectedEmail(to: string, name: string, reason?
 
   return sendEmail({
     to,
-    subject: "Information concernant votre demande de compte — BOOSTERA ERP",
-    html: baseEmailTemplate("Statut de votre demande — BOOSTERA", content),
+    subject: "Information concernant votre demande de compte — VECTORA DIGITAL ERP",
+    html: baseEmailTemplate("Statut de votre demande — VECTORA DIGITAL", content),
   });
 }
 
@@ -291,7 +291,7 @@ export async function sendEmailChangeVerificationEmail(params: {
     </h2>
     <p style="margin-bottom: 16px; color: #94a3b8;">
       Bonjour <strong>${params.name}</strong>,<br>
-      Une demande de modification d'adresse e-mail pour votre compte collaborateur BOOSTERA a été initiée par l'administration :
+      Une demande de modification d'adresse e-mail pour votre compte collaborateur VECTORA DIGITAL a été initiée par l'administration :
     </p>
 
     <div style="background-color: #0c101a; border: 1px solid #1f293d; border-radius: 12px; padding: 14px 18px; margin: 20px 0; font-size: 13px;">
@@ -312,8 +312,8 @@ export async function sendEmailChangeVerificationEmail(params: {
 
   return sendEmail({
     to: params.newEmail,
-    subject: "Confirmation de votre nouvelle adresse e-mail — BOOSTERA ERP",
-    html: baseEmailTemplate("Changement d'e-mail — BOOSTERA", content),
+    subject: "Confirmation de votre nouvelle adresse e-mail — VECTORA DIGITAL ERP",
+    html: baseEmailTemplate("Changement d'e-mail — VECTORA DIGITAL", content),
   });
 }
 
@@ -324,7 +324,7 @@ export async function sendPasswordResetEmail(to: string, name: string, resetUrl:
     </h2>
     <p style="margin-bottom: 20px; color: #94a3b8;">
       Bonjour <strong>${name}</strong>,<br>
-      Une demande de réinitialisation du mot de passe de votre compte ERP BOOSTERA a été reçue. Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe :
+      Une demande de réinitialisation du mot de passe de votre compte ERP VECTORA DIGITAL a été reçue. Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe :
     </p>
 
     <div style="text-align: center; margin: 30px 0;">
@@ -340,8 +340,8 @@ export async function sendPasswordResetEmail(to: string, name: string, resetUrl:
 
   return sendEmail({
     to,
-    subject: "Réinitialisation de votre mot de passe — BOOSTERA ERP",
-    html: baseEmailTemplate("Réinitialisation de mot de passe — BOOSTERA", content),
+    subject: "Réinitialisation de votre mot de passe — VECTORA DIGITAL ERP",
+    html: baseEmailTemplate("Réinitialisation de mot de passe — VECTORA DIGITAL", content),
   });
 }
 
@@ -372,7 +372,7 @@ export async function sendNotificationEmail(params: {
     SYSTEM: "⚙️ NOTIFICATION SYSTÈME",
   };
 
-  const badgeText = (params.type && typeLabels[params.type]) || "🔔 NOTIFICATION BOOSTERA ERP";
+  const badgeText = (params.type && typeLabels[params.type]) || "🔔 NOTIFICATION VECTORA DIGITAL ERP";
 
   const content = `
     <div style="display: inline-block; padding: 4px 10px; background-color: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); border-radius: 8px; color: #60a5fa; font-size: 11px; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px;">
@@ -383,7 +383,7 @@ export async function sendNotificationEmail(params: {
     </h2>
     <p style="margin-bottom: 18px; color: #94a3b8; font-size: 14px; line-height: 1.6;">
       Bonjour <strong>${params.userName || "Collaborateur"}</strong>,<br>
-      Une nouvelle notification a été émise à votre attention sur votre compte BOOSTERA ERP :
+      Une nouvelle notification a été émise à votre attention sur votre compte VECTORA DIGITAL ERP :
     </p>
 
     <div style="background-color: #0c101a; border: 1px solid #1f293d; border-radius: 12px; padding: 18px; margin: 20px 0; font-size: 14px; color: #f1f5f9; line-height: 1.6; border-left: 4px solid #3b82f6;">
@@ -395,7 +395,7 @@ export async function sendNotificationEmail(params: {
         ? `
     <div style="text-align: center; margin: 28px 0;">
       <a href="${actionUrl}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #3b82f6); color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 13px 28px; border-radius: 12px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);">
-        VOIR DANS L'ERP BOOSTERA
+        VOIR DANS L'ERP VECTORA DIGITAL
       </a>
     </div>
     `
@@ -409,13 +409,13 @@ export async function sendNotificationEmail(params: {
     }
 
     <p style="font-size: 12px; color: #64748b; margin-top: 25px;">
-      Vous recevez cette notification automatique car vous êtes membre de l'équipe BOOSTERA.
+      Vous recevez cette notification automatique car vous êtes membre de l'équipe VECTORA DIGITAL.
     </p>
   `;
 
   return sendEmail({
     to: params.to,
-    subject: `[${params.title}] — BOOSTERA ERP`,
+    subject: `[${params.title}] — VECTORA DIGITAL ERP`,
     html: baseEmailTemplate(params.title, content),
     text: `${params.title}\n\nBonjour ${params.userName || "Collaborateur"},\n\n${params.message}\n\nLien : ${actionUrl}`,
   });
